@@ -1,0 +1,335 @@
+/* ==========================================================================
+   TABLA PERIÓDICA — DESIGN TOKENS & SISTEMA VISUAL
+   Dirección artística: "Atlas Químico Táctil"
+   - Papel de archivo marfil alabastro con micro-mosaico SVG ligero (100% offline, sin filtros SVG costosos).
+   - Plancha de puzzle con huecos rehundidos y fichas físicas de cerámica/esmalte
+     con bisel inferior táctil (--fam-edge) y 8 pigmentos minerales clásicos.
+   - Tipografía editorial de imprenta fina + sans suiza + mono tabular sin CDN.
+   - Regla cero-spoilers: casillas vacías y ficha activa siempre en marfil/piedra
+     neutra; los tokens [data-category] solo se aplican al acertar y en leyenda.
+   - Contraste verificado >= WCAG AA en todos los textos y >= 9.9:1 (AAA) en
+     todos los símbolos de las 8 familias químicas.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ------------------------------------------------------------------------
+     1. SUPERFICIES DE PAPEL Y PLANCHA TÁCTIL
+     ------------------------------------------------------------------------ */
+  --bg-canvas: #f4efe6;
+  --bg-paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg fill='%232d2418' fill-opacity='0.036'%3E%3Ccircle cx='3' cy='5' r='0.75'/%3E%3Ccircle cx='16' cy='3' r='0.65'/%3E%3Ccircle cx='24' cy='11' r='0.7'/%3E%3Ccircle cx='9' cy='15' r='0.6'/%3E%3Ccircle cx='20' cy='21' r='0.75'/%3E%3Ccircle cx='5' cy='24' r='0.65'/%3E%3Crect x='12' y='9' width='2.2' height='0.6' rx='0.3' opacity='0.75'/%3E%3Crect x='1' y='18' width='1.8' height='0.6' rx='0.3' opacity='0.65'/%3E%3Crect x='22' y='25' width='2' height='0.6' rx='0.3' opacity='0.7'/%3E%3C/g%3E%3Cg fill='%23ffffff' fill-opacity='0.28'%3E%3Ccircle cx='11' cy='4' r='0.6'/%3E%3Ccircle cx='26' cy='17' r='0.6'/%3E%3Ccircle cx='14' cy='23' r='0.55'/%3E%3C/g%3E%3C/svg%3E");
+  --bg-paper-grain-size: 28px 28px;
+  --bg-canvas-gradient: radial-gradient(
+    ellipse 90% 65% at 50% 0%,
+    rgba(255, 252, 245, 0.72) 0%,
+    rgba(244, 239, 230, 0) 72%
+  );
+
+  /* Plancha de lino/piedra que enmarca el tablero y superficies de porcelana */
+  --bg-board: #eae2d3;
+  --bg-surface: #fcfaf5;
+  --bg-elevated: #ffffff;
+  --bg-overlay: rgba(29, 26, 22, 0.46);
+
+  /* Casillas del tablero (huecos neutros rehundidos, sin revelar familia) */
+  --bg-cell-empty: #e5dccb;
+  --bg-cell-hover: #f7f1e3;
+  --bg-cell-excluded: #e0d6c4;
+  --bg-cell-out-of-scope: #ece5d8;
+
+  /* ------------------------------------------------------------------------
+     2. TINTAS Y LÍNEAS DE GRABADO (Contraste verificado WCAG AA/AAA)
+     ------------------------------------------------------------------------ */
+  --text-primary: #1d1a16;    /* Tinta espresso profunda (15.1:1 sobre lienzo) */
+  --text-secondary: #4e473e;  /* Grafito cálido (8.0:1 sobre lienzo) */
+  --text-muted: #6b6256;      /* Tinta piedra (5.2:1 sobre lienzo, 4.65:1 sobre plancha) */
+  --text-inverse: #fcfaf5;    /* Porcelana cálida sobre tintas oscuras */
+
+  --border-hairline: rgba(30, 27, 24, 0.09);
+  --border-subtle: #d8cfc0;
+  --border-strong: #bfb4a1;
+  --border-ink: #2b2620;
+  --border-focus: #1f5673;
+
+  /* ------------------------------------------------------------------------
+     3. SOMBRAS FÍSICAS Y BISELES TÁCTILES
+     ------------------------------------------------------------------------ */
+  --shadow-recessed: inset 0 2px 4px rgba(45, 36, 24, 0.12),
+    inset 0 1px 1px rgba(45, 36, 24, 0.08),
+    0 1px 0 rgba(255, 252, 246, 0.72);
+
+  --shadow-tile: 0 2px 0 0 var(--fam-edge, #c2b6a3),
+    0 3px 6px rgba(30, 24, 16, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.58);
+
+  --shadow-tile-hero: 0 4px 0 0 #c7bba7,
+    0 10px 22px rgba(30, 24, 16, 0.14),
+    0 2px 4px rgba(30, 24, 16, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  --shadow-control: 0 1px 0 0 #c9beab,
+    0 2px 4px rgba(30, 24, 16, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+
+  --shadow-modal: 0 20px 50px rgba(29, 26, 22, 0.22),
+    0 4px 12px rgba(29, 26, 22, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  /* Alias táctiles de elevación general */
+  --shadow-sm: var(--shadow-control);
+  --shadow-md: 0 6px 18px rgba(29, 26, 22, 0.09),
+    0 1px 3px rgba(29, 26, 22, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --shadow-lg: var(--shadow-modal);
+
+  /* ------------------------------------------------------------------------
+     4. ESTADOS SEMÁNTICOS CÁLIDOS Y PISTAS EDITORIALES (NO NEÓN)
+     ------------------------------------------------------------------------ */
+  /* Acento principal: Azul Prusia de imprenta científica */
+  --color-accent: #1f5673;
+  --color-accent-hover: #17435a;
+  --color-accent-soft: rgba(31, 86, 115, 0.11);
+
+  /* Acento cálido complementario: Terracota editorial */
+  --color-terracotta: #b84a39;
+  --color-terracotta-soft: rgba(184, 74, 57, 0.12);
+
+  /* Éxito: Verde botánico */
+  --color-success: #2d6a4f;
+  --color-success-soft: rgba(45, 106, 79, 0.13);
+
+  /* Error: Carmín de imprenta */
+  --color-error: #b4382f;
+  --color-error-soft: rgba(180, 56, 47, 0.13);
+
+  /* Aviso / Pista: Ocre dorado */
+  --color-warning: #a36b14;
+  --color-warning-soft: rgba(184, 128, 28, 0.15);
+
+  /* Pistas progresivas sobre el tablero (resaltador ocre/oro editorial) */
+  --hint-row-bg: rgba(196, 142, 42, 0.14);
+  --hint-col-bg: rgba(196, 142, 42, 0.14);
+  --hint-target-bg: rgba(214, 154, 42, 0.26);
+  --hint-target-border: #b37414;
+
+  /* ------------------------------------------------------------------------
+     5. TIPOGRAFÍA EDITORIAL (100% offline-first, sin fuentes externas)
+     ------------------------------------------------------------------------ */
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua",
+    Georgia, serif;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", "Helvetica Neue",
+    system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Mono", "JetBrains Mono", Consolas, ui-monospace,
+    monospace;
+
+  --text-xs: 0.75rem;    /* 12px */
+  --text-sm: 0.875rem;   /* 14px */
+  --text-base: 1rem;     /* 16px */
+  --text-lg: 1.125rem;   /* 18px */
+  --text-xl: 1.375rem;   /* 22px */
+  --text-2xl: 1.75rem;   /* 28px */
+  --text-3xl: 2.125rem;  /* 34px */
+
+  /* ------------------------------------------------------------------------
+     6. RADIOS DE ESQUINA
+     ------------------------------------------------------------------------ */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 9999px;
+
+  /* ------------------------------------------------------------------------
+     7. ESPACIADOS
+     ------------------------------------------------------------------------ */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* ------------------------------------------------------------------------
+     8. TRANSICIONES Y CURVAS DE MOVIMIENTO TÁCTIL
+     ------------------------------------------------------------------------ */
+  --duration-fast: 130ms;
+  --duration-base: 220ms;
+  --duration-slow: 360ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ------------------------------------------------------------------------
+     9. LOS 8 PIGMENTOS MINERALES DE LA TABLA PERIÓDICA (Esmalte cerámico)
+        Contraste verificado sobre --fam-bg:
+        --fam-text: >= 9.9:1 (AAA) | --fam-subtext: >= 6.6:1 (AA+/AAA)
+     ------------------------------------------------------------------------ */
+
+  /* 1. Metales alcalinos — Terracota / Vermellón suave */
+  --fam-alkali-metal-bg: #f3d2c9;
+  --fam-alkali-metal-border: #d48978;
+  --fam-alkali-metal-edge: #bc6f5d;
+  --fam-alkali-metal-text: #4a1911;
+  --fam-alkali-metal-subtext: #6e2b20;
+  --fam-alkali-metal-glow: rgba(188, 111, 93, 0.32);
+  --fam-alkali-metal-dot: #c45742;
+
+  /* 2. Alcalinotérreos — Albaricoque / Ocre cálido */
+  --fam-alkaline-earth-bg: #f5dfc4;
+  --fam-alkaline-earth-border: #d6a26c;
+  --fam-alkaline-earth-edge: #bd864f;
+  --fam-alkaline-earth-text: #4a2a0d;
+  --fam-alkaline-earth-subtext: #6c4119;
+  --fam-alkaline-earth-glow: rgba(189, 134, 79, 0.30);
+  --fam-alkaline-earth-dot: #c97f36;
+
+  /* 3. Metales de transición — Arena dorada / Latón sereno (bloque central) */
+  --fam-transition-metal-bg: #efe5c6;
+  --fam-transition-metal-border: #cbb77a;
+  --fam-transition-metal-edge: #b09b5d;
+  --fam-transition-metal-text: #3b3010;
+  --fam-transition-metal-subtext: #5b4c1e;
+  --fam-transition-metal-glow: rgba(176, 155, 93, 0.28);
+  --fam-transition-metal-dot: #b5973c;
+
+  /* 4. Otros metales (post-transición) — Verde salvia / Celadón */
+  --fam-post-transition-bg: #d7e7da;
+  --fam-post-transition-border: #8eb698;
+  --fam-post-transition-edge: #709b7b;
+  --fam-post-transition-text: #183622;
+  --fam-post-transition-subtext: #2a5338;
+  --fam-post-transition-glow: rgba(112, 155, 123, 0.30);
+  --fam-post-transition-dot: #4b875e;
+
+  /* 5. Metaloides — Verdigris / Turquesa mineral */
+  --fam-metalloid-bg: #cfe6e4;
+  --fam-metalloid-border: #78b2ad;
+  --fam-metalloid-edge: #5a9691;
+  --fam-metalloid-text: #113534;
+  --fam-metalloid-subtext: #215250;
+  --fam-metalloid-glow: rgba(90, 150, 145, 0.30);
+  --fam-metalloid-dot: #388882;
+
+  /* 6. No metales — Azul cerúleo / Prusia suave */
+  --fam-nonmetal-bg: #d2e4f0;
+  --fam-nonmetal-border: #7fa8c8;
+  --fam-nonmetal-edge: #5f8bad;
+  --fam-nonmetal-text: #122d42;
+  --fam-nonmetal-subtext: #234966;
+  --fam-nonmetal-glow: rgba(95, 139, 173, 0.30);
+  --fam-nonmetal-dot: #3b76a3;
+
+  /* 7. Halógenos — Azul índigo / Cobalto de imprenta */
+  --fam-halogen-bg: #d7ddf2;
+  --fam-halogen-border: #8a97cc;
+  --fam-halogen-edge: #6b79b3;
+  --fam-halogen-text: #1b224a;
+  --fam-halogen-subtext: #303a70;
+  --fam-halogen-glow: rgba(107, 121, 179, 0.30);
+  --fam-halogen-dot: #4f5fa8;
+
+  /* 8. Gases nobles — Lavanda ciruela / Amatista mineral */
+  --fam-noble-gas-bg: #e5d8ec;
+  --fam-noble-gas-border: #b091c2;
+  --fam-noble-gas-edge: #9373a6;
+  --fam-noble-gas-text: #341b42;
+  --fam-noble-gas-subtext: #523066;
+  --fam-noble-gas-glow: rgba(147, 115, 166, 0.30);
+  --fam-noble-gas-dot: #815699;
+
+  /* Valores por defecto (neutros) para elementos sin categoría revelada */
+  --fam-bg: var(--bg-cell-empty);
+  --fam-border: var(--border-subtle);
+  --fam-edge: #c2b6a3;
+  --fam-text: var(--text-primary);
+  --fam-subtext: var(--text-secondary);
+  --fam-glow: transparent;
+  --fam-dot: var(--text-muted);
+}
+
+/* ==========================================================================
+   MAPEO SEMÁNTICO DE FAMILIAS ([data-category="..."])
+   Aplicar únicamente sobre casillas ya colocadas y badges de leyenda.
+   ========================================================================== */
+
+[data-category="alkali-metal"] {
+  --fam-bg: var(--fam-alkali-metal-bg);
+  --fam-border: var(--fam-alkali-metal-border);
+  --fam-edge: var(--fam-alkali-metal-edge);
+  --fam-text: var(--fam-alkali-metal-text);
+  --fam-subtext: var(--fam-alkali-metal-subtext);
+  --fam-glow: var(--fam-alkali-metal-glow);
+  --fam-dot: var(--fam-alkali-metal-dot);
+}
+
+[data-category="alkaline-earth"] {
+  --fam-bg: var(--fam-alkaline-earth-bg);
+  --fam-border: var(--fam-alkaline-earth-border);
+  --fam-edge: var(--fam-alkaline-earth-edge);
+  --fam-text: var(--fam-alkaline-earth-text);
+  --fam-subtext: var(--fam-alkaline-earth-subtext);
+  --fam-glow: var(--fam-alkaline-earth-glow);
+  --fam-dot: var(--fam-alkaline-earth-dot);
+}
+
+[data-category="transition-metal"] {
+  --fam-bg: var(--fam-transition-metal-bg);
+  --fam-border: var(--fam-transition-metal-border);
+  --fam-edge: var(--fam-transition-metal-edge);
+  --fam-text: var(--fam-transition-metal-text);
+  --fam-subtext: var(--fam-transition-metal-subtext);
+  --fam-glow: var(--fam-transition-metal-glow);
+  --fam-dot: var(--fam-transition-metal-dot);
+}
+
+[data-category="post-transition"] {
+  --fam-bg: var(--fam-post-transition-bg);
+  --fam-border: var(--fam-post-transition-border);
+  --fam-edge: var(--fam-post-transition-edge);
+  --fam-text: var(--fam-post-transition-text);
+  --fam-subtext: var(--fam-post-transition-subtext);
+  --fam-glow: var(--fam-post-transition-glow);
+  --fam-dot: var(--fam-post-transition-dot);
+}
+
+[data-category="metalloid"] {
+  --fam-bg: var(--fam-metalloid-bg);
+  --fam-border: var(--fam-metalloid-border);
+  --fam-edge: var(--fam-metalloid-edge);
+  --fam-text: var(--fam-metalloid-text);
+  --fam-subtext: var(--fam-metalloid-subtext);
+  --fam-glow: var(--fam-metalloid-glow);
+  --fam-dot: var(--fam-metalloid-dot);
+}
+
+[data-category="nonmetal"] {
+  --fam-bg: var(--fam-nonmetal-bg);
+  --fam-border: var(--fam-nonmetal-border);
+  --fam-edge: var(--fam-nonmetal-edge);
+  --fam-text: var(--fam-nonmetal-text);
+  --fam-subtext: var(--fam-nonmetal-subtext);
+  --fam-glow: var(--fam-nonmetal-glow);
+  --fam-dot: var(--fam-nonmetal-dot);
+}
+
+[data-category="halogen"] {
+  --fam-bg: var(--fam-halogen-bg);
+  --fam-border: var(--fam-halogen-border);
+  --fam-edge: var(--fam-halogen-edge);
+  --fam-text: var(--fam-halogen-text);
+  --fam-subtext: var(--fam-halogen-subtext);
+  --fam-glow: var(--fam-halogen-glow);
+  --fam-dot: var(--fam-halogen-dot);
+}
+
+[data-category="noble-gas"] {
+  --fam-bg: var(--fam-noble-gas-bg);
+  --fam-border: var(--fam-noble-gas-border);
+  --fam-edge: var(--fam-noble-gas-edge);
+  --fam-text: var(--fam-noble-gas-text);
+  --fam-subtext: var(--fam-noble-gas-subtext);
+  --fam-glow: var(--fam-noble-gas-glow);
+  --fam-dot: var(--fam-noble-gas-dot);
+}

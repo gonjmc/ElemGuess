@@ -1,0 +1,2128 @@
+/* ==========================================================================
+   TABLA PERIÓDICA — ESTILOS ARTESANALES ("ATLAS QUÍMICO TÁCTIL")
+   Superficies de papel de archivo, plancha de puzzle con huecos rehundidos
+   y fichas físicas de esmalte cerámico. 100% offline, sin dependencias externas.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. RESET BASE Y LIENZO DE PAPEL DE ARCHIVO
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  position: relative;
+  overflow-x: clip;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--text-primary);
+  background-color: var(--bg-canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Ergonomía táctil: respuesta instantánea sin retraso ni zoom accidental al pulsar rápido */
+button,
+.cell,
+.family-chip,
+.active-card {
+  touch-action: manipulation;
+}
+
+/* Micro-mosaico ligero de papel + halo cálido superior (sin feTurbulence ni background-attachment: fixed) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  contain: strict;
+  background-image: var(--bg-paper-grain), var(--bg-canvas-gradient);
+  background-repeat: repeat, no-repeat;
+  background-size: var(--bg-paper-grain-size), 100% 100%;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Foco accesible consistente en azul Prusia */
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   2. CONTENEDOR PRINCIPAL
+   -------------------------------------------------------------------------- */
+.app-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding:
+    max(10px, env(safe-area-inset-top, 0px))
+    max(20px, env(safe-area-inset-right, 0px))
+    max(24px, env(safe-area-inset-bottom, 0px))
+    max(20px, env(safe-area-inset-left, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* --------------------------------------------------------------------------
+   3. CABECERA EDITORIAL ABIERTA (.masthead)
+      Descansa directamente sobre el papel de archivo, sin caja envolvente.
+   -------------------------------------------------------------------------- */
+.masthead {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+}
+
+.masthead__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  padding: 6px 0 12px;
+}
+
+/* Marca editorial */
+.masthead__brand {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+.masthead__brand h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 1.9vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
+  color: var(--text-primary);
+}
+
+.brand-edition {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  line-height: 1.1;
+  padding: 2px 6px;
+  border: 1px solid rgba(31, 86, 115, 0.28);
+  border-radius: 3px;
+  transform: translateY(-2px);
+}
+
+/* Telemetría grabada directamente sobre el lienzo */
+.masthead__telemetry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.telemetry-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  padding: 0 13px;
+}
+
+.telemetry-item:first-child {
+  padding-left: 0;
+}
+
+.telemetry-item:last-child {
+  padding-right: 0;
+}
+
+.telemetry-item + .telemetry-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 16%;
+  bottom: 16%;
+  width: 1px;
+  background-color: var(--border-subtle);
+}
+
+.telemetry-item__label {
+  font-size: 0.61rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.telemetry-item__value {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.telemetry-item--lives .telemetry-item__value {
+  color: var(--color-error);
+  letter-spacing: 0.1em;
+  font-size: 0.96rem;
+}
+
+.telemetry-item--timer .telemetry-item__value {
+  color: var(--text-secondary);
+}
+
+/* Acciones compactas de cabecera */
+.masthead__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.settings-wrap {
+  position: relative;
+}
+
+.btn-settings,
+.btn-icon-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 11px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text-primary);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-control);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.btn-settings__icon,
+.btn-icon-action__icon {
+  flex-shrink: 0;
+  opacity: 0.78;
+}
+
+.btn-settings:hover,
+.btn-icon-action:hover {
+  background-color: var(--bg-elevated);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.btn-settings:hover .btn-settings__icon,
+.btn-icon-action:hover .btn-icon-action__icon {
+  opacity: 1;
+}
+
+.btn-settings:active,
+.btn-icon-action:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 2px rgba(29, 26, 22, 0.14);
+}
+
+.btn-settings[aria-expanded="true"] {
+  background-color: var(--text-primary);
+  border-color: var(--border-ink);
+  color: var(--text-inverse);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28);
+  transform: none;
+}
+
+.btn-settings[aria-expanded="true"] .btn-settings__icon {
+  opacity: 1;
+}
+
+#settings-summary {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.005em;
+}
+
+/* Popover editorial de configuración */
+.settings-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 40;
+  width: 324px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-modal);
+  transform-origin: top right;
+  animation: popover-in var(--duration-fast) var(--ease-out);
+}
+
+.setting-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.setting-group__label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  line-height: 1;
+  padding-left: 2px;
+}
+
+/* Controles segmentados táctiles (inspiración Braun / Dieter Rams) */
+.segmented-control {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+  padding: 3px;
+  background-color: var(--bg-board);
+  border: 1px solid rgba(45, 36, 24, 0.08);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 1px 3px rgba(45, 36, 24, 0.11);
+}
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 32px;
+  padding: 6px 5px;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--text-secondary);
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius-sm) - 2px);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.seg-btn:hover:not(.is-active) {
+  color: var(--text-primary);
+  background-color: rgba(252, 250, 245, 0.62);
+}
+
+.seg-btn.is-active {
+  color: var(--text-inverse);
+  background-color: var(--text-primary);
+  border-color: #12100d;
+  box-shadow:
+    0 1px 2px rgba(29, 26, 22, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.seg-btn__title {
+  font-size: 0.76rem;
+  font-weight: 650;
+  line-height: 1.15;
+}
+
+.seg-btn__sub {
+  font-size: 0.62rem;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--text-muted);
+}
+
+.seg-btn.is-active .seg-btn__sub {
+  color: rgba(252, 250, 245, 0.84);
+}
+
+/* Línea fina de progreso integrada como borde inferior de la cabecera */
+.masthead__progress {
+  width: 100%;
+}
+
+.progress-track {
+  width: 100%;
+  height: 3px;
+  background-color: var(--bg-cell-empty);
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 1px rgba(45, 36, 24, 0.08);
+}
+
+.progress-fill {
+  width: 100%;
+  height: 100%;
+  background-color: var(--color-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform var(--duration-slow) var(--ease-out);
+  will-change: transform;
+}
+
+/* Teclas de atajo estilo imprenta */
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35em;
+  padding: 1px 5px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text-secondary);
+  background: rgba(29, 26, 22, 0.055);
+  border: 1px solid rgba(29, 26, 22, 0.16);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-xs);
+}
+
+/* --------------------------------------------------------------------------
+   4. BOTONES TÁCTILES (MODAL CERTIFICADO)
+   -------------------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1;
+  color: var(--text-primary);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-control);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.btn:hover:not(:disabled) {
+  background-color: var(--bg-elevated);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 2px rgba(29, 26, 22, 0.14),
+    0 0 0 0 transparent;
+}
+
+.btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Botón primario (azul Prusia de imprenta) */
+.btn-primary {
+  color: var(--text-inverse);
+  background-color: var(--color-accent);
+  border-color: #153c52;
+  box-shadow:
+    0 2px 0 0 #123346,
+    0 3px 8px rgba(20, 48, 66, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--color-accent-hover);
+  border-color: #102e40;
+}
+
+.btn-primary:active:not(:disabled) {
+  box-shadow: inset 0 1px 3px rgba(10, 26, 36, 0.35);
+}
+
+/* Botón secundario (marfil táctil) */
+.btn-secondary {
+  background-color: var(--bg-surface);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+/* --------------------------------------------------------------------------
+   5. BANDEJA ABIERTA DE MESA (.tabletop-deck)
+      Sin tarjeta envolvente: ficha activa, atril físico y consola táctil
+      respiran directamente sobre el lienzo de papel.
+   -------------------------------------------------------------------------- */
+.tabletop-deck {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px 22px;
+  padding: 4px 2px 6px;
+}
+
+/* Bloque 1: Espécimen activo (pieza física de porcelana/cerámica) */
+.deck-specimen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.active-card {
+  position: relative;
+  width: 90px;
+  height: 92px;
+  padding: 7px 7px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: linear-gradient(180deg, #ffffff 0%, #faf5eb 100%);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-tile-hero);
+  color: var(--text-primary);
+  cursor: grab;
+  user-select: none;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+/* Filete interior sutil de cerámica grabada */
+.active-card::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: calc(var(--radius-md) - 3px);
+  border: 1px solid rgba(30, 27, 24, 0.07);
+  pointer-events: none;
+}
+
+.active-card:hover:not(.is-inactive) {
+  transform: translateY(-2px);
+  border-color: #a99b84;
+  box-shadow:
+    0 6px 0 0 #c2b59f,
+    0 14px 24px rgba(30, 24, 16, 0.16),
+    0 3px 6px rgba(30, 24, 16, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.active-card:active:not(.is-inactive) {
+  cursor: grabbing;
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 0 0 #c7bba7,
+    0 4px 10px rgba(30, 24, 16, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.active-card.is-dragging {
+  cursor: grabbing;
+  opacity: 0.72;
+  transform: scale(0.96) rotate(-1.5deg);
+}
+
+.active-card.is-inactive {
+  cursor: default;
+  background: var(--bg-cell-out-of-scope);
+  border-color: var(--border-subtle);
+  box-shadow: var(--shadow-control);
+}
+
+.active-card__number {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  line-height: 1;
+}
+
+.active-card__symbol {
+  font-family: var(--font-sans);
+  font-size: 1.95rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  color: var(--text-primary);
+  margin-top: 3px;
+}
+
+.active-card__name {
+  font-size: 0.69rem;
+  font-weight: 650;
+  color: var(--text-secondary);
+  text-align: center;
+  line-height: 1.15;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-height: 1.15em;
+}
+
+.drag-hint {
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* Bloque 2: Atril físico de fichas en espera (.deck-rack / .tile-rack) */
+.deck-rack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-left: 20px;
+  border-left: 1px solid var(--border-subtle);
+}
+
+.deck-rack__label {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  line-height: 1;
+  padding-left: 2px;
+}
+
+.tile-rack {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  min-height: 78px;
+  min-width: 214px;
+  padding: 6px 9px 7px;
+  contain: layout style;
+  background: linear-gradient(180deg, #dfd5c3 0%, #e7decb 72%, #dad0bc 100%);
+  border: 1px solid rgba(45, 36, 24, 0.13);
+  border-bottom: 2px solid #c5b8a0;
+  border-radius: var(--radius-md);
+  box-shadow:
+    var(--shadow-recessed),
+    inset 0 -2px 0 rgba(255, 252, 246, 0.45);
+}
+
+.queue-card {
+  position: relative;
+  width: 62px;
+  height: 66px;
+  padding: 5px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background: linear-gradient(180deg, #fcfaf5 0%, #f4ede0 100%);
+  border: 1px solid #c9bda8;
+  border-radius: var(--radius-sm);
+  box-shadow:
+    0 2px 0 0 #b8aa93,
+    0 2px 4px rgba(30, 24, 16, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  color: var(--text-secondary);
+}
+
+.queue-card:nth-child(2) {
+  opacity: 0.94;
+}
+
+.queue-card:nth-child(3) {
+  opacity: 0.87;
+}
+
+.queue-card__number {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.59rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  line-height: 1;
+}
+
+.queue-card__symbol {
+  font-size: 1.12rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+.queue-card__name {
+  font-size: 0.59rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.15;
+}
+
+.queue-empty {
+  align-self: center;
+  padding: 0 12px;
+  font-size: 0.75rem;
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+/* Bloque 3: Consola táctil de teclas + línea editorial de estado */
+.deck-console {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 11px;
+  min-width: 0;
+  padding-left: 20px;
+  border-left: 1px solid var(--border-subtle);
+}
+
+.deck-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Teclas táctiles de diseño industrial */
+.key-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 38px;
+  padding: 0 13px;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  letter-spacing: 0.005em;
+  line-height: 1;
+  color: var(--text-primary);
+  background: linear-gradient(180deg, #ffffff 0%, #f7f2e8 100%);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 0 0 #beb29d,
+    0 3px 6px rgba(29, 26, 22, 0.09);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 110ms var(--ease-out),
+    box-shadow 110ms var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.key-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: #a89b85;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 3px 0 0 #b5a790,
+    0 5px 10px rgba(29, 26, 22, 0.11);
+}
+
+.key-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 2px rgba(29, 26, 22, 0.16),
+    0 0 0 0 #beb29d;
+}
+
+.key-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 1px 0 0 #cfc5b4;
+}
+
+.key-btn__label {
+  line-height: 1;
+}
+
+/* Tecla Pista: marfil cálido con 3 indicadores LED/ámbar físicos */
+.key-btn--hint {
+  color: #4f3206;
+  background: linear-gradient(180deg, #fdf8ec 0%, #f4e6c7 100%);
+  border-color: #cfb073;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 2px 0 0 #b8944f,
+    0 3px 6px rgba(91, 58, 7, 0.1);
+}
+
+.key-btn--hint:hover:not(:disabled) {
+  color: #3d2503;
+  background: linear-gradient(180deg, #fefaf0 0%, #f1dfb7 100%);
+  border-color: #be974b;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 3px 0 0 #ab8640,
+    0 5px 10px rgba(91, 58, 7, 0.13);
+}
+
+.key-btn--hint:active:not(:disabled) {
+  box-shadow:
+    inset 0 1px 2px rgba(91, 58, 7, 0.2),
+    0 0 0 0 #b8944f;
+}
+
+.key-btn--hint kbd {
+  color: #6b460a;
+  background: rgba(163, 107, 20, 0.11);
+  border-color: rgba(163, 107, 20, 0.28);
+}
+
+.hint-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  background: rgba(79, 50, 6, 0.08);
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 1px 2px rgba(79, 50, 6, 0.15);
+}
+
+.hint-pip {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: rgba(79, 50, 6, 0.17);
+  border: 1px solid rgba(79, 50, 6, 0.26);
+  box-shadow: inset 0 1px 1px rgba(45, 36, 24, 0.18);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-spring);
+}
+
+.hint-pip.is-lit {
+  background-color: #d98212;
+  border-color: #8f4e04;
+  box-shadow:
+    0 0 5px rgba(217, 130, 18, 0.55),
+    inset 0 1px 0 rgba(255, 240, 198, 0.85);
+  transform: scale(1.08);
+}
+
+/* Tecla Posponer: porcelana neutra */
+.key-btn--defer {
+  color: var(--text-primary);
+}
+
+/* Línea de feedback editorial (minimalista, tipográfica, sin caja de alerta) */
+.status-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 2px 0 2px 1px;
+  min-height: 24px;
+  font-size: 0.855rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  transition: color var(--duration-base) var(--ease-out);
+}
+
+.status-note__dot {
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background-color: var(--border-strong);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+}
+
+.status-note__text {
+  min-width: 0;
+}
+
+.status-note.feedback--neutral {
+  color: var(--text-secondary);
+}
+
+.status-note.feedback--neutral .status-note__dot {
+  background-color: var(--border-strong);
+}
+
+.status-note.feedback--correct {
+  color: #1e4d37;
+}
+
+.status-note.feedback--correct .status-note__dot {
+  background-color: var(--color-success);
+  box-shadow: 0 0 0 3px var(--color-success-soft);
+}
+
+.status-note.feedback--incorrect,
+.status-note.feedback--wrong {
+  color: #8a241c;
+}
+
+.status-note.feedback--incorrect .status-note__dot,
+.status-note.feedback--wrong .status-note__dot {
+  background-color: var(--color-error);
+  box-shadow: 0 0 0 3px var(--color-error-soft);
+}
+
+.status-note.feedback--hint {
+  color: #6e4609;
+}
+
+.status-note.feedback--hint .status-note__dot {
+  background-color: var(--color-warning);
+  box-shadow: 0 0 0 3px var(--color-warning-soft);
+}
+
+.status-note.feedback--deferred,
+.status-note.feedback--info {
+  color: #17435a;
+}
+
+.status-note.feedback--deferred .status-note__dot,
+.status-note.feedback--info .status-note__dot {
+  background-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+/* --------------------------------------------------------------------------
+   7. PLANCHA DEL TABLERO Y CUADRÍCULA 18×7 (.board-plate / #periodic-board)
+   -------------------------------------------------------------------------- */
+.board-container {
+  width: 100%;
+}
+
+.board-plate {
+  background-color: var(--bg-board);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px 14px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 246, 0.72),
+    0 8px 24px rgba(29, 26, 22, 0.08),
+    0 2px 5px rgba(29, 26, 22, 0.05);
+}
+
+.board-plate__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.board-plate__title {
+  font-size: 0.675rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.board-plate__shortcuts {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.board-plate__scroll-hint {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+
+.board-scroll {
+  width: 100%;
+  overflow-x: visible;
+}
+
+/* Cuadrícula 18 columnas + 1 columna de periodo sin scroll horizontal en escritorio */
+.periodic-board {
+  display: grid;
+  grid-template-columns: 24px repeat(18, minmax(0, 1fr));
+  gap: 5px;
+  width: 100%;
+  align-items: stretch;
+  contain: layout style;
+}
+
+/* Encabezados de grupo (1..18) y periodo (1..7) */
+.header-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 22px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  border-radius: var(--radius-xs);
+  user-select: none;
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out);
+}
+
+.header-cell--hint {
+  background-color: var(--color-warning-soft);
+  color: #6b4308;
+  box-shadow: inset 0 0 0 1px rgba(179, 116, 20, 0.42);
+}
+
+/* Base de cada casilla del tablero */
+.cell {
+  position: relative;
+  aspect-ratio: 1 / 1.03;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  contain: layout style;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out);
+}
+
+/* Espacios vacíos del perfil de la tabla */
+.cell--void {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Casillas fuera del alcance seleccionado */
+.cell--out-of-scope {
+  background-color: var(--bg-cell-out-of-scope);
+  border: 1px dashed rgba(30, 27, 24, 0.11);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* Casillas excluidas (Lantánidos 57–71 y Actínidos 89–103) */
+.cell--excluded {
+  background-color: var(--bg-cell-excluded);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 4px,
+    rgba(45, 36, 24, 0.055) 4px 5px
+  );
+  border: 1px solid rgba(45, 36, 24, 0.14);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text-secondary);
+  text-align: center;
+  padding: 2px;
+  cursor: default;
+}
+
+/* Casillas jugables vacías: huecos rehundidos en la plancha (CERO SPOILERS) */
+.cell--playable {
+  background-color: var(--bg-cell-empty);
+  border: 1px solid rgba(45, 36, 24, 0.09);
+  box-shadow: var(--shadow-recessed);
+  cursor: pointer;
+}
+
+.cell--playable:hover {
+  background-color: var(--bg-cell-hover);
+  border-color: var(--border-focus);
+  box-shadow:
+    inset 0 1px 2px rgba(31, 86, 115, 0.12),
+    0 0 0 1px rgba(31, 86, 115, 0.24),
+    0 1px 0 rgba(255, 252, 246, 0.85);
+}
+
+.cell--playable:focus-visible {
+  background-color: var(--bg-cell-hover);
+  border-color: var(--border-focus);
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+  z-index: 2;
+}
+
+.cell--playable:active {
+  background-color: #dfd5c2;
+}
+
+/* Efecto magnético al arrastrar la ficha sobre un hueco */
+.cell--playable.cell--drag-over {
+  background-color: #f3ede0;
+  border-color: var(--color-accent);
+  box-shadow:
+    inset 0 0 0 2px var(--color-accent),
+    0 0 0 3px rgba(31, 86, 115, 0.16);
+  z-index: 2;
+}
+
+/* --------------------------------------------------------------------------
+   8. RESALTADOS DE PISTA PROGRESIVA (OCRE / ORO EDITORIAL)
+   -------------------------------------------------------------------------- */
+.cell--playable.cell--hint-period,
+.cell--playable.cell--hint-group {
+  background-color: #eadcb9;
+  background-image: linear-gradient(180deg, var(--hint-row-bg), var(--hint-row-bg));
+  border-color: rgba(179, 116, 20, 0.36);
+}
+
+.cell--playable.cell--hint-intersection {
+  background-color: #f0dfa8;
+  border-color: var(--hint-target-border);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(179, 116, 20, 0.55),
+    0 0 0 2px rgba(214, 154, 42, 0.22);
+}
+
+.cell--playable.cell--hint-target {
+  background-color: #f4df9b;
+  border-color: var(--hint-target-border);
+  box-shadow: inset 0 0 0 2px var(--hint-target-border);
+  z-index: 2;
+}
+
+.cell--playable.cell--hint-target::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 14px rgba(214, 154, 42, 0.5);
+  animation: hint-pulse 1.5s var(--ease-out) infinite;
+  will-change: opacity, transform;
+}
+
+/* --------------------------------------------------------------------------
+   9. FICHAS COLOCADAS: ESMALTE CERÁMICO ELEVADO (.cell--placed[data-category])
+   -------------------------------------------------------------------------- */
+.cell--placed {
+  background-color: var(--fam-bg);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.32) 0%,
+    rgba(255, 255, 255, 0) 48%
+  );
+  border: 1px solid var(--fam-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.58),
+    0 2px 0 var(--fam-edge),
+    0 3px 6px rgba(29, 26, 22, 0.12);
+  transform: translateY(-1px);
+  color: var(--fam-text);
+  cursor: default;
+  z-index: 1;
+}
+
+.cell__number {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  font-family: var(--font-mono);
+  font-size: clamp(0.54rem, 0.72vw, 0.64rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--fam-subtext);
+}
+
+.cell__symbol {
+  font-family: var(--font-sans);
+  font-size: clamp(0.84rem, 1.35vw, 1.12rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  color: var(--fam-text);
+  margin-top: 6px;
+}
+
+/* Animación de encaje físico "snap-in" al acertar */
+.cell--just-placed {
+  animation: tile-snap-in 460ms var(--ease-spring) both;
+  z-index: 4;
+}
+
+/* Animación de error táctil en casilla incorrecta */
+.cell--wrong {
+  background-color: #f3d7d4 !important;
+  border-color: var(--color-error) !important;
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-error),
+    0 0 0 2px rgba(180, 56, 47, 0.16) !important;
+  animation: cell-shake 380ms var(--ease-out);
+  z-index: 3;
+}
+
+/* --------------------------------------------------------------------------
+   10. RESALTADO INTERACTIVO DESDE LA LEYENDA (CERO SPOILERS)
+       Solo afecta a .cell--placed; jamás revela .cell--playable.
+   -------------------------------------------------------------------------- */
+#periodic-board[data-highlight-category] .cell--placed {
+  opacity: 0.34;
+  filter: saturate(0.52);
+}
+
+#periodic-board[data-highlight-category="alkali-metal"] .cell--placed[data-category="alkali-metal"],
+#periodic-board[data-highlight-category="alkaline-earth"] .cell--placed[data-category="alkaline-earth"],
+#periodic-board[data-highlight-category="transition-metal"] .cell--placed[data-category="transition-metal"],
+#periodic-board[data-highlight-category="post-transition"] .cell--placed[data-category="post-transition"],
+#periodic-board[data-highlight-category="metalloid"] .cell--placed[data-category="metalloid"],
+#periodic-board[data-highlight-category="nonmetal"] .cell--placed[data-category="nonmetal"],
+#periodic-board[data-highlight-category="halogen"] .cell--placed[data-category="halogen"],
+#periodic-board[data-highlight-category="noble-gas"] .cell--placed[data-category="noble-gas"] {
+  opacity: 1;
+  filter: none;
+  transform: translateY(-2.5px) scale(1.03);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 3px 0 var(--fam-edge),
+    0 6px 14px var(--fam-glow),
+    0 0 0 1.5px var(--fam-border);
+  z-index: 3;
+}
+
+/* --------------------------------------------------------------------------
+   11. LEYENDA DE FAMILIAS ESTILO ATLAS IMPRESO (.family-legend)
+   -------------------------------------------------------------------------- */
+.family-legend {
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px solid var(--border-hairline);
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  contain: layout style;
+}
+
+.family-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background-color: rgba(252, 250, 245, 0.72);
+  border: 1px solid rgba(45, 36, 24, 0.11);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.family-chip:not(.family-chip--empty):hover,
+.family-chip:not(.family-chip--empty):focus-visible {
+  background-color: var(--fam-bg);
+  border-color: var(--fam-border);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(29, 26, 22, 0.08);
+}
+
+.family-chip:not(.family-chip--empty):hover .family-chip__name,
+.family-chip:not(.family-chip--empty):focus-visible .family-chip__name {
+  color: var(--fam-text);
+}
+
+.family-chip:not(.family-chip--empty):hover .family-chip__count,
+.family-chip:not(.family-chip--empty):focus-visible .family-chip__count {
+  color: var(--fam-subtext);
+}
+
+.family-chip--complete {
+  background-color: var(--fam-bg);
+  border-color: var(--fam-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.family-chip--complete .family-chip__name {
+  color: var(--fam-text);
+  font-weight: 700;
+}
+
+.family-chip--complete .family-chip__count {
+  color: var(--fam-subtext);
+}
+
+.family-chip--empty {
+  opacity: 0.44;
+  cursor: default;
+}
+
+.family-chip__dot {
+  flex: 0 0 10px;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background-color: var(--fam-dot);
+  border: 1px solid var(--fam-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.family-chip__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.family-chip__count {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   12. MODAL CERTIFICADO DE LÁMINA (#end-modal)
+   -------------------------------------------------------------------------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(16px, env(safe-area-inset-top, 0px))
+    max(16px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+  background-color: var(--bg-overlay);
+  backdrop-filter: blur(3px);
+  animation: modal-backdrop-in var(--duration-base) var(--ease-out);
+}
+
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 28px 28px 24px;
+  background-color: var(--bg-surface);
+  background-image: var(--bg-paper-grain);
+  background-size: var(--bg-paper-grain-size);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+  animation: modal-card-in var(--duration-slow) var(--ease-out);
+}
+
+/* Doble filete editorial de certificado impreso */
+.modal-card::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid var(--border-hairline);
+  border-radius: calc(var(--radius-lg) - 5px);
+  pointer-events: none;
+}
+
+.modal-header {
+  text-align: center;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.modal-kicker {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: 6px;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.modal-subtitle {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.modal-stats {
+  margin: 18px 0 22px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.modal-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 12px;
+  background-color: rgba(234, 226, 211, 0.45);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+}
+
+.modal-stats > div:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-stats dt {
+  font-size: 0.675rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.modal-stats dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.modal-actions .btn {
+  min-width: 148px;
+  height: 38px;
+  padding: 0 18px;
+}
+
+/* --------------------------------------------------------------------------
+   13. ANIMACIONES TÁCTILES (100% compuestas por GPU: transform y opacity)
+   -------------------------------------------------------------------------- */
+@keyframes tile-snap-in {
+  0% {
+    opacity: 0.86;
+    transform: translateY(-7px) scale(1.12);
+  }
+  58% {
+    opacity: 1;
+    transform: translateY(1px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-1px) scale(1);
+  }
+}
+
+@keyframes cell-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-4px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes hint-pulse {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes modal-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   14. RESPONSIVIDAD Y ERGONOMÍA TÁCTIL
+   -------------------------------------------------------------------------- */
+@media (hover: none), (pointer: coarse) {
+  .active-card {
+    cursor: default;
+  }
+
+  .active-card:hover:not(.is-inactive) {
+    transform: none;
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-tile-hero);
+  }
+
+  .key-btn kbd {
+    display: none;
+  }
+
+  .cell--playable:hover {
+    background-color: var(--bg-cell-empty);
+    border-color: rgba(45, 36, 24, 0.09);
+    box-shadow: var(--shadow-recessed);
+  }
+}
+
+@media (max-width: 1120px) {
+  .app-shell {
+    padding:
+      max(10px, env(safe-area-inset-top, 0px))
+      max(14px, env(safe-area-inset-right, 0px))
+      max(20px, env(safe-area-inset-bottom, 0px))
+      max(14px, env(safe-area-inset-left, 0px));
+  }
+
+  .telemetry-item {
+    padding: 0 10px;
+  }
+
+  .tabletop-deck {
+    gap: 12px 16px;
+  }
+
+  .deck-rack,
+  .deck-console {
+    padding-left: 16px;
+  }
+
+  .periodic-board {
+    gap: 4px;
+    grid-template-columns: 22px repeat(18, minmax(0, 1fr));
+  }
+
+  .cell {
+    min-height: 38px;
+  }
+
+  .family-legend {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .masthead__row {
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    padding: 6px 0 10px;
+  }
+
+  .masthead__telemetry {
+    order: 3;
+    flex: 1 0 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 8px 0;
+    padding-top: 9px;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .tabletop-deck {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px 18px;
+  }
+
+  .deck-console {
+    grid-column: 1 / -1;
+    padding-left: 0;
+    padding-top: 10px;
+    border-left: none;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .board-plate__shortcuts {
+    display: none;
+  }
+
+  .board-plate__scroll-hint {
+    display: inline-flex;
+  }
+
+  .board-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+    padding-bottom: 6px;
+  }
+
+  .periodic-board {
+    min-width: 828px;
+    contain: style;
+    grid-template-columns: 24px repeat(18, minmax(0, 1fr));
+  }
+
+  .cell {
+    min-height: 40px;
+  }
+
+  .header-corner,
+  .header-period {
+    position: sticky;
+    left: 0;
+    z-index: 5;
+    background-color: var(--bg-board);
+    box-shadow: 2px 0 6px -2px rgba(29, 26, 22, 0.16);
+  }
+
+  .header-period.header-cell--hint {
+    background-color: #eedfb9;
+    z-index: 6;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding:
+      max(6px, env(safe-area-inset-top, 0px))
+      max(10px, env(safe-area-inset-right, 0px))
+      max(20px, env(safe-area-inset-bottom, 0px))
+      max(10px, env(safe-area-inset-left, 0px));
+    gap: 8px;
+  }
+
+  .masthead__row {
+    gap: 8px 10px;
+    padding: 4px 0 8px;
+  }
+
+  .masthead__actions {
+    gap: 6px;
+  }
+
+  .btn-settings,
+  .btn-icon-action {
+    height: 40px;
+  }
+
+  #settings-summary {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .btn-icon-action {
+    width: 40px;
+    padding: 0;
+  }
+
+  .btn-icon-action span {
+    display: none;
+  }
+
+  .settings-popover {
+    position: fixed;
+    top: var(--popover-top, calc(56px + env(safe-area-inset-top, 0px)));
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    width: auto;
+    max-width: 360px;
+    max-height: calc(
+      100dvh - var(--popover-top, calc(56px + env(safe-area-inset-top, 0px))) - 16px -
+        env(safe-area-inset-bottom, 0px)
+    );
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin-inline: auto;
+    transform-origin: top center;
+  }
+
+  .seg-btn {
+    min-height: 40px;
+  }
+
+  .telemetry-item {
+    padding: 0 9px;
+  }
+
+  /* Bandeja activa ergonómica y sticky en móvil */
+  .tabletop-deck {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    margin-left: calc(max(10px, env(safe-area-inset-left, 0px)) * -1);
+    margin-right: calc(max(10px, env(safe-area-inset-right, 0px)) * -1);
+    padding:
+      7px
+      max(10px, env(safe-area-inset-right, 0px))
+      7px
+      max(10px, env(safe-area-inset-left, 0px));
+    background-color: var(--bg-canvas);
+    border-bottom: 1px solid var(--border-subtle);
+    box-shadow: 0 4px 12px rgba(29, 26, 22, 0.06);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 10px;
+  }
+
+  .deck-specimen {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 0;
+  }
+
+  .active-card {
+    width: 60px;
+    height: 62px;
+    padding: 4px;
+    border-radius: var(--radius-sm);
+  }
+
+  .active-card::after {
+    inset: 3px;
+  }
+
+  .active-card__number {
+    top: 3px;
+    left: 5px;
+    font-size: 0.58rem;
+  }
+
+  .active-card__symbol {
+    font-size: 1.38rem;
+    margin-top: 2px;
+  }
+
+  .active-card__name {
+    font-size: 0.58rem;
+  }
+
+  .drag-hint {
+    display: none;
+  }
+
+  .deck-console {
+    display: contents;
+  }
+
+  .deck-keys {
+    grid-column: 2;
+    grid-row: 1;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  .key-btn {
+    height: 40px;
+    padding: 0 10px;
+    gap: 6px;
+    font-size: 0.76rem;
+  }
+
+  .key-btn kbd {
+    display: none;
+  }
+
+  .hint-pips {
+    gap: 3px;
+    padding: 2px 5px;
+  }
+
+  .hint-pip {
+    width: 6px;
+    height: 6px;
+  }
+
+  .deck-rack {
+    grid-column: 3;
+    grid-row: 1;
+    padding-left: 0;
+    border-left: none;
+    align-items: flex-end;
+    gap: 2px;
+  }
+
+  .deck-rack__label {
+    font-size: 0.54rem;
+    letter-spacing: 0.09em;
+    padding-left: 0;
+  }
+
+  .tile-rack {
+    min-height: 44px;
+    min-width: auto;
+    padding: 3px 5px 4px;
+    gap: 4px;
+    border-radius: var(--radius-sm);
+  }
+
+  .queue-card {
+    width: 36px;
+    height: 38px;
+    padding: 2px;
+  }
+
+  .queue-card__number {
+    top: 2px;
+    left: 3px;
+    font-size: 0.48rem;
+  }
+
+  .queue-card__symbol {
+    font-size: 0.82rem;
+  }
+
+  .queue-card__name {
+    display: none;
+  }
+
+  .queue-card:nth-child(n + 3) {
+    display: none;
+  }
+
+  .queue-empty {
+    padding: 0 6px;
+    font-size: 0.65rem;
+  }
+
+  .status-note {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding: 4px 0 0;
+    border-top: 1px solid var(--border-hairline);
+    min-height: 20px;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 7px;
+    font-size: 0.76rem;
+    line-height: 1.28;
+  }
+
+  .status-note__dot {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    margin-top: 4px;
+  }
+
+  .board-plate {
+    padding: 10px 10px 12px;
+  }
+
+  .board-plate__header {
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    gap: 4px 10px;
+  }
+
+  .board-plate__title {
+    font-size: 0.61rem;
+    letter-spacing: 0.08em;
+  }
+
+  .periodic-board {
+    min-width: 828px;
+  }
+
+  .family-legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .family-chip {
+    min-height: 40px;
+    padding: 6px 8px;
+  }
+
+  .modal-card {
+    padding: 22px 18px 20px;
+  }
+
+  .modal-actions .btn {
+    min-height: 42px;
+  }
+}
+
+@media (max-width: 420px) {
+  .masthead__row {
+    gap: 6px 8px;
+  }
+
+  .masthead__brand {
+    gap: 5px;
+  }
+
+  .masthead__brand h1 {
+    font-size: 1.04rem;
+  }
+
+  .brand-edition {
+    font-size: 0.54rem;
+    padding: 2px 4px;
+  }
+
+  .btn-settings {
+    padding: 0 7px;
+    gap: 4px;
+    font-size: 0.7rem;
+  }
+
+  #settings-summary {
+    max-width: 82px;
+  }
+
+  .masthead__telemetry {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px 8px;
+    padding-top: 8px;
+  }
+
+  .telemetry-item {
+    padding: 0;
+  }
+
+  .telemetry-item + .telemetry-item::before {
+    display: none;
+  }
+
+  .telemetry-item__label {
+    font-size: 0.58rem;
+  }
+
+  .telemetry-item__value {
+    font-size: 0.85rem;
+  }
+
+  .tabletop-deck {
+    gap: 6px 8px;
+  }
+
+  .active-card {
+    width: 54px;
+    height: 56px;
+  }
+
+  .active-card__symbol {
+    font-size: 1.24rem;
+  }
+
+  .key-btn {
+    padding: 0 8px;
+    gap: 5px;
+    font-size: 0.73rem;
+  }
+
+  .queue-card:nth-child(n + 2) {
+    display: none;
+  }
+
+  .family-chip {
+    padding: 6px 7px;
+    gap: 5px;
+  }
+
+  .family-chip__name {
+    font-size: 0.68rem;
+  }
+
+  .family-chip__count {
+    font-size: 0.66rem;
+  }
+}
+
+@media (max-height: 500px) and (pointer: coarse) {
+  .tabletop-deck {
+    position: static;
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0;
+    padding-right: 0;
+    background-color: transparent;
+    border-bottom: none;
+    box-shadow: none;
+  }
+
+  .modal-card {
+    padding: 16px 18px 14px;
+  }
+
+  .modal-header {
+    padding-bottom: 10px;
+  }
+
+  .modal-header h2 {
+    font-size: 1.3rem;
+  }
+
+  .modal-stats {
+    margin: 12px 0 14px;
+    gap: 6px;
+  }
+
+  .modal-stats > div {
+    padding: 6px 10px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   15. ACCESIBILIDAD: MOVIMIENTO REDUCIDO
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

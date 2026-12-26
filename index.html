@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Juego puzzle interactivo de la Tabla Periódica en español. Coloca los 88 elementos de los bloques s, p y d en su casilla correcta con modos Relajado y Reto, pistas progresivas y estética de Atlas Químico Táctil."
+    />
+    <meta name="theme-color" content="#f4efe6" />
+    <meta name="color-scheme" content="light" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:title" content="Tabla Periódica — Atlas Químico Táctil" />
+    <meta
+      property="og:description"
+      content="Juego puzzle interactivo de la Tabla Periódica en español. Coloca los 88 elementos de los bloques s, p y d con modos Relajado y Reto."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='10' fill='%23fcfaf5' stroke='%231f5673' stroke-width='4'/%3E%3Ctext x='12' y='22' font-family='monospace' font-size='13' font-weight='700' fill='%236b6256'%3E1%3C/text%3E%3Ctext x='32' y='47' text-anchor='middle' font-family='Georgia,serif' font-size='30' font-weight='700' fill='%231f5673'%3EH%3C/text%3E%3C/svg%3E"
+    />
+    <title>Tabla Periódica — Atlas Químico Táctil</title>
+    <link rel="stylesheet" href="./src/styles/tokens.css" />
+    <link rel="stylesheet" href="./src/styles/prototype.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="masthead">
+        <div class="masthead__row">
+          <div class="masthead__brand">
+            <h1>Tabla Periódica</h1>
+            <span class="brand-edition">Atlas</span>
+          </div>
+
+          <div class="masthead__telemetry" aria-label="Indicadores de partida">
+            <div class="telemetry-item">
+              <span class="telemetry-item__label">Progreso</span>
+              <strong id="hud-progress" class="telemetry-item__value">0/88</strong>
+            </div>
+            <div class="telemetry-item">
+              <span class="telemetry-item__label">Pts</span>
+              <strong id="hud-score" class="telemetry-item__value">0</strong>
+            </div>
+            <div class="telemetry-item">
+              <span class="telemetry-item__label">Racha</span>
+              <strong id="hud-streak" class="telemetry-item__value">0</strong>
+            </div>
+            <div class="telemetry-item">
+              <span class="telemetry-item__label">Precisión</span>
+              <strong id="hud-accuracy" class="telemetry-item__value">100%</strong>
+            </div>
+            <div id="hud-lives-wrap" class="telemetry-item telemetry-item--lives hidden">
+              <span class="telemetry-item__label">Vidas</span>
+              <strong id="hud-lives" class="telemetry-item__value" aria-label="Vidas restantes">♥♥♥♥♥</strong>
+            </div>
+            <div class="telemetry-item telemetry-item--timer">
+              <span class="telemetry-item__label">Tiempo</span>
+              <strong id="hud-timer" class="telemetry-item__value">00:00</strong>
+            </div>
+          </div>
+
+          <div class="masthead__actions">
+            <div class="settings-wrap">
+              <button
+                id="btn-settings"
+                class="btn-settings"
+                type="button"
+                aria-expanded="false"
+                aria-controls="settings-popover"
+                aria-haspopup="dialog"
+                title="Configurar modo, dificultad y alcance"
+              >
+                <svg
+                  class="btn-settings__icon"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M2 4h12M2 8h12M2 12h12"
+                    stroke="currentColor"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                  />
+                  <circle cx="5.5" cy="4" r="1.5" fill="currentColor" />
+                  <circle cx="10.5" cy="8" r="1.5" fill="currentColor" />
+                  <circle cx="6.5" cy="12" r="1.5" fill="currentColor" />
+                </svg>
+                <span id="settings-summary">Relajado · Normal · 88</span>
+              </button>
+
+              <div
+                id="settings-popover"
+                class="settings-popover hidden"
+                role="dialog"
+                aria-label="Configuración de partida"
+              >
+                <div class="setting-group">
+                  <span id="setting-label-mode" class="setting-group__label">Modo</span>
+                  <div class="segmented-control" role="radiogroup" aria-labelledby="setting-label-mode">
+                    <button
+                      type="button"
+                      class="seg-btn is-active"
+                      role="radio"
+                      data-setting="mode"
+                      data-value="relaxed"
+                      aria-checked="true"
+                    >
+                      Relajado
+                    </button>
+                    <button
+                      type="button"
+                      class="seg-btn"
+                      role="radio"
+                      data-setting="mode"
+                      data-value="challenge"
+                      aria-checked="false"
+                    >
+                      Reto · 5 ♥
+                    </button>
+                  </div>
+                </div>
+
+                <div class="setting-group">
+                  <span id="setting-label-difficulty" class="setting-group__label">Dificultad</span>
+                  <div class="segmented-control" role="radiogroup" aria-labelledby="setting-label-difficulty">
+                    <button
+                      type="button"
+                      class="seg-btn"
+                      role="radio"
+                      data-setting="difficulty"
+                      data-value="easy"
+                      aria-checked="false"
+                    >
+                      <span class="seg-btn__title">Fácil</span>
+                      <span class="seg-btn__sub">Z + Símb + Nombre</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="seg-btn is-active"
+                      role="radio"
+                      data-setting="difficulty"
+                      data-value="normal"
+                      aria-checked="true"
+                    >
+                      <span class="seg-btn__title">Normal</span>
+                      <span class="seg-btn__sub">Símb + Nombre</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="seg-btn"
+                      role="radio"
+                      data-setting="difficulty"
+                      data-value="hard"
+                      aria-checked="false"
+                    >
+                      <span class="seg-btn__title">Difícil</span>
+                      <span class="seg-btn__sub">Solo símbolo</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="setting-group">
+                  <span id="setting-label-scope" class="setting-group__label">Alcance</span>
+                  <div class="segmented-control" role="radiogroup" aria-labelledby="setting-label-scope">
+                    <button
+                      type="button"
+                      class="seg-btn is-active"
+                      role="radio"
+                      data-setting="scope"
+                      data-value="all"
+                      aria-checked="true"
+                    >
+                      Completa (88)
+                    </button>
+                    <button
+                      type="button"
+                      class="seg-btn"
+                      role="radio"
+                      data-setting="scope"
+                      data-value="periods1to4"
+                      aria-checked="false"
+                    >
+                      Periodos 1–4 (36)
+                    </button>
+                    <button
+                      type="button"
+                      class="seg-btn"
+                      role="radio"
+                      data-setting="scope"
+                      data-value="mainGroups"
+                      aria-checked="false"
+                    >
+                      Principales (50)
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button
+              id="btn-restart"
+              class="btn-icon-action"
+              type="button"
+              aria-label="Reiniciar partida"
+              title="Reiniciar partida (R)"
+            >
+              <svg
+                class="btn-icon-action__icon"
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M13.5 8a5.5 5.5 0 1 1-1.35-3.6M13.5 2.5v2.75h-2.75"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span>Reiniciar</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="masthead__progress">
+          <div
+            class="progress-track"
+            role="progressbar"
+            aria-label="Progreso de la tabla periódica"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div id="hud-progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+      </header>
+
+      <section class="tabletop-deck" aria-label="Espécimen activo y acciones">
+        <div class="deck-specimen">
+          <div
+            id="active-card"
+            class="active-card"
+            draggable="true"
+            role="region"
+            aria-label="Elemento actual para colocar"
+          >
+            <span id="active-number" class="active-card__number"></span>
+            <span id="active-symbol" class="active-card__symbol">—</span>
+            <span id="active-name" class="active-card__name"></span>
+          </div>
+          <span class="drag-hint">Clic o arrastra</span>
+        </div>
+
+        <div class="deck-rack" aria-label="Próximos elementos">
+          <span class="deck-rack__label">En espera</span>
+          <div id="queue-preview" class="tile-rack"></div>
+        </div>
+
+        <div class="deck-console">
+          <div class="deck-keys">
+            <button id="btn-hint" class="key-btn key-btn--hint" type="button" title="Mostrar pista progresiva (H)">
+              <span class="key-btn__label">Pista</span>
+              <span id="hint-pips" class="hint-pips" aria-label="Nivel de pista 0 de 3">
+                <span class="hint-pip"></span>
+                <span class="hint-pip"></span>
+                <span class="hint-pip"></span>
+              </span>
+              <kbd>H</kbd>
+            </button>
+            <button id="btn-defer" class="key-btn key-btn--defer" type="button" title="Posponer elemento (P)">
+              <span class="key-btn__label">Posponer</span>
+              <kbd>P</kbd>
+            </button>
+          </div>
+
+          <div id="feedback-banner" class="status-note feedback--neutral" aria-live="polite" aria-atomic="true">
+            <span class="status-note__dot" aria-hidden="true"></span>
+            <span id="feedback-text" class="status-note__text">
+              Coloca el elemento en su casilla correcta de la tabla periódica.
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <main class="board-container">
+        <div class="board-plate">
+          <div class="board-plate__header">
+            <span class="board-plate__title">
+              LÁMINA I · BLOQUES s, p, d (LANTÁNIDOS Y ACTÍNIDOS EXCLUIDOS)
+            </span>
+            <span class="board-plate__scroll-hint">Desliza la tabla ↔</span>
+            <span class="board-plate__shortcuts" aria-label="Atajos de teclado">
+              <kbd>H</kbd> pista · <kbd>P</kbd> posponer · <kbd>R</kbd> reiniciar
+            </span>
+          </div>
+
+          <div class="board-scroll" tabindex="0" aria-label="Área desplazable de la tabla periódica">
+            <div
+              id="periodic-board"
+              class="periodic-board"
+              role="region"
+              aria-label="Tablero de la tabla periódica de 18 columnas por 7 filas"
+            ></div>
+          </div>
+
+          <section
+            id="family-legend"
+            class="family-legend"
+            aria-label="Familias químicas de la tabla periódica"
+          ></section>
+        </div>
+      </main>
+    </div>
+
+    <div
+      id="end-modal"
+      class="modal hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+    >
+      <div class="modal-card">
+        <header class="modal-header">
+          <span class="modal-kicker">CERTIFICADO DE LÁMINA · ATLAS QUÍMICO</span>
+          <h2 id="modal-title">¡Partida completada!</h2>
+          <p id="modal-subtitle" class="modal-subtitle"></p>
+        </header>
+
+        <dl class="modal-stats">
+          <div>
+            <dt>Colocados</dt>
+            <dd id="stat-placed">0/88</dd>
+          </div>
+          <div>
+            <dt>Puntuación</dt>
+            <dd id="stat-score">0</dd>
+          </div>
+          <div>
+            <dt>Precisión</dt>
+            <dd id="stat-accuracy">100%</dd>
+          </div>
+          <div>
+            <dt>Mejor racha</dt>
+            <dd id="stat-max-streak">0</dd>
+          </div>
+          <div>
+            <dt>Errores</dt>
+            <dd id="stat-mistakes">0</dd>
+          </div>
+          <div>
+            <dt>Pistas usadas</dt>
+            <dd id="stat-hints">0</dd>
+          </div>
+          <div>
+            <dt>Tiempo</dt>
+            <dd id="stat-time">00:00</dd>
+          </div>
+        </dl>
+
+        <div class="modal-actions">
+          <button id="btn-play-again" class="btn btn-primary" type="button">Jugar de nuevo</button>
+          <button id="btn-close-modal" class="btn btn-secondary" type="button">Ver tablero</button>
+        </div>
+      </div>
+    </div>
+
+    <script defer src="./src/data/elements.js"></script>
+    <script defer src="./src/game/engine.js"></script>
+    <script defer src="./src/ui/app.js"></script>
+  </body>
+</html>
