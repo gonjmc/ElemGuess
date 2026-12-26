@@ -1,7 +1,7 @@
 {
-  "name": "juego-tabla-periodica",
+  "name": "elemguess",
   "version": "1.0.0",
-  "description": "Juego educativo interactivo de la Tabla Periódica (sin lantánidos ni actínidos)",
+  "description": "Juego puzzle de la Tabla Periódica en español (88 elementos, sin lantánidos ni actínidos)",
   "scripts": {
     "start": "node server.js",
     "test": "node --test"

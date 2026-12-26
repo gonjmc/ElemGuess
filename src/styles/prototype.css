@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TABLA PERIÓDICA — ESTILOS ARTESANALES ("ATLAS QUÍMICO TÁCTIL")
+   ELEMGUESS — ESTILOS DE INTERFAZ Y TABLERO
    Superficies de papel de archivo, plancha de puzzle con huecos rehundidos
    y fichas físicas de esmalte cerámico. 100% offline, sin dependencias externas.
    ========================================================================== */
@@ -1281,7 +1281,7 @@ kbd {
 }
 
 /* --------------------------------------------------------------------------
-   11. LEYENDA DE FAMILIAS ESTILO ATLAS IMPRESO (.family-legend)
+   11. LEYENDA DE FAMILIAS QUÍMICAS (.family-legend)
    -------------------------------------------------------------------------- */
 .family-legend {
   margin-top: 12px;
